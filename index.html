@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>USDT 转账不到账自检（2026）：TXID、确认数、网络一致与处理顺序</title>
+  <meta name="description" content="USDT 转账不到账怎么排查？本页提供从网络一致、地址前6后6、TXID 状态、确认数阈值到工单话术的完整流程，并附 FAQPage JSON-LD，适配移动端与 PC。">
+  <meta name="keywords" content="USDT 不到账,USDT 转账排查,TXID 查询,确认数阈值,TRC20,ERC20,BEP20,地址前6后6,USDT pending" />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://220219lol-cmd.github.io/seo34/" />
+
+  <style>
+    :root{
+      --bg:#04110b;
+      --card:rgba(255,255,255,.07);
+      --card2:rgba(0,0,0,.18);
+      --line:rgba(255,255,255,.12);
+      --text:#eafff2;
+      --muted:rgba(234,255,242,.72);
+      --green:#22c55e;
+      --green2:#16a34a;
+      --gold:#f4d07b;
+      --shadow:0 18px 45px rgba(0,0,0,.45);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1100px 520px at 12% 0%, rgba(34,197,94,.28), transparent 55%),
+        radial-gradient(900px 420px at 88% 12%, rgba(244,208,123,.18), transparent 60%),
+        linear-gradient(180deg, #04110b 0%, #06160f 40%, #04110b 100%);
+      line-height:1.9;
+    }
+    a{color:inherit}
+    .wrap{max-width:1140px;margin:0 auto;padding:28px 16px 74px}
+
+    /* Hero */
+    .hero{
+      border:1px solid var(--line);
+      border-radius:26px;
+      padding:22px;
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .badge{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 12px;border-radius:999px;
+      background:rgba(34,197,94,.14);
+      border:1px solid rgba(34,197,94,.35);
+      color:#d9ffe7;font-weight:900;font-size:12px;
+    }
+    h1{margin:12px 0 8px;font-size:28px;letter-spacing:.2px}
+    .sub{margin:0;color:var(--muted);max-width:980px}
+
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:10px 14px;border-radius:999px;text-decoration:none;
+      font-weight:900;font-size:14px;
+      border:1px solid rgba(34,197,94,.35);
+      background:linear-gradient(90deg, rgba(34,197,94,.18), rgba(34,197,94,.06));
+      color:#eafff2;
+    }
+    .btn.primary{
+      border-color:transparent;
+      background:linear-gradient(90deg, var(--green), var(--green2));
+      color:#032012;
+      box-shadow:0 12px 30px rgba(34,197,94,.25);
+    }
+    .btn.gold{
+      border-color:rgba(244,208,123,.45);
+      background:linear-gradient(90deg, rgba(244,208,123,.22), rgba(244,208,123,.08));
+      color:#fff6dd;
+    }
+    .btn:hover{transform:translateY(-1px);transition:.15s}
+
+    /* TOC */
+    .toc{
+      margin-top:16px;
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      padding:14px;
+      background:rgba(0,0,0,.16);
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:10px;
+    }
+    .toc a{
+      grid-column:span 6;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:10px 12px;
+      text-decoration:none;
+      background:rgba(255,255,255,.05);
+      color:#d9ffe7;
+      font-weight:900;
+      font-size:13px;
+    }
+    .toc a span{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-top:2px}
+    @media(max-width:900px){.toc a{grid-column:span 12} h1{font-size:24px}}
+
+    /* Sections */
+    .section{
+      margin-top:16px;
+      border:1px solid var(--line);
+      border-radius:26px;
+      padding:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow:var(--shadow);
+    }
+    .section h2{margin:0 0 10px;font-size:20px;color:#d9ffe7}
+    .lead{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:12px}
+    .card{
+      grid-column:span 6;
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background:rgba(255,255,255,.06);
+      padding:14px;
+    }
+    @media(max-width:900px){.card{grid-column:span 12}}
+    .card h3{margin:0 0 8px;font-size:16px}
+    .card ul{margin:0;padding-left:18px;color:var(--muted)}
+    .card li{margin:6px 0}
+
+    .table{
+      width:100%;
+      border-collapse:separate;border-spacing:0;
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      margin-top:12px;
+      background:rgba(0,0,0,.18);
+    }
+    .table th,.table td{padding:12px 12px;text-align:left}
+    .table th{background:rgba(34,197,94,.10);font-size:13px}
+    .table td{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+    .steps{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      background:rgba(0,0,0,.16);
+    }
+    .row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+    .row+.row{border-top:1px solid var(--line)}
+    .num{
+      width:30px;height:30px;border-radius:10px;flex:0 0 30px;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:900;color:#052014;
+      background:linear-gradient(180deg, rgba(34,197,94,.95), rgba(22,163,74,.85));
+      box-shadow:0 12px 25px rgba(34,197,94,.15);
+    }
+    .row b{display:block}
+    .row p{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+    .code{
+      margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px;
+      background:#0b1220;color:#e5e7eb;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:13px;overflow:auto;
+    }
+    .callout{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:18px;
+      border:1px dashed rgba(244,208,123,.55);
+      background:rgba(244,208,123,.10);
+      color:#fff6dd;
+      font-weight:900;
+    }
+    details{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 14px;
+      background:rgba(0,0,0,.12);
+      margin-top:10px;
+    }
+    summary{cursor:pointer;font-weight:900}
+    .fine{margin-top:14px;color:rgba(234,255,242,.60);font-size:12px}
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">SEO34 · USDT 不到账自检中心</span>
+      <h1>USDT 转账不到账自检（2026）：TXID、确认数、网络一致与处理顺序</h1>
+      <p class="sub">
+        这页给你一套“可执行”的排查流程：先确认网络与地址，再看 TXID 状态与确认数阈值，最后用工单话术一次性给齐证据。
+      </p>
+      <div class="btns">
+        <a class="btn primary" href="https://usdtonlinecasino.com/" target="_blank" rel="noopener">主站：USDT 资源中心</a>
+        <a class="btn gold" href="https://usdtonlinecasino.com/usdt-payment-guide/" target="_blank" rel="noopener">USDT 支付教学</a>
+        <a class="btn" href="https://usdtonlinecasino.com/usdt-faq/" target="_blank" rel="noopener">USDT FAQ</a>
+        <a class="btn" href="https://usdtonlinecasino.com/usdt-txid-check/" target="_blank" rel="noopener">TXID 查询指南</a>
+      </div>
+
+      <div class="toc">
+        <a href="#s1">01 先做什么<span>不要重复转账，先判定现状</span></a>
+        <a href="#s2">02 网络一致<span>TRC20/ERC20/BEP20 必须匹配</span></a>
+        <a href="#s3">03 地址前6后6<span>低成本防错动作</span></a>
+        <a href="#s4">04 确认数阈值<span>success 也可能未入账</span></a>
+        <a href="#s5">05 工单模板<span>一次性要到工单号与 ETA</span></a>
+        <a href="#faq">FAQ<span>常见问题快速解答</span></a>
+      </div>
+    </section>
+
+    <section class="section" id="s1">
+      <h2>01｜先做什么：用“状态三分法”快速判断</h2>
+      <p class="lead">你要先知道交易在哪一层：没发出 / 链上 pending / 链上 success 但未入账。</p>
+      <table class="table">
+        <thead><tr><th>状态</th><th>说明</th><th>你该做什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>没有 TXID</b></td><td>可能未广播到链上</td><td>先在转出方确认是否生成 TXID 与时间戳</td></tr>
+          <tr><td><b>pending</b></td><td>链上确认中</td><td>等待确认数增长，避免重复转账叠加风险</td></tr>
+          <tr><td><b>success</b></td><td>链上已完成</td><td>看确认数是否达平台阈值，再走工单索要 ETA</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">✅ 不要第一时间“再转一笔”——先把状态判定清楚。</div>
+    </section>
+
+    <section class="section" id="s2">
+      <h2>02｜网络一致：最常见的“不到账”原因</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>你要核对的两处</h3>
+          <ul>
+            <li><b>转出网络</b>：转出页会标注 TRC20/ERC20/BEP20</li>
+            <li><b>收款要求</b>：收款页通常会明确要求某个网络</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>最稳的做法</h3>
+          <ul>
+            <li>任何不确定：先小额测试</li>
+            <li>保存转出/收款页截图（网络 + 地址）</li>
+            <li>再用 TXID 查询链上状态</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="s3">
+      <h2>03｜地址前6后6：复制粘贴也会出错</h2>
+      <p class="lead">前6后6核对是最低成本的安全动作，尤其适合新地址/新平台。</p>
+      <div class="steps">
+        <div class="row"><div class="num">1</div><div><b>粘贴后核对</b><p>核对：前6 + 后6 与收款页一致。</p></div></div>
+        <div class="row"><div class="num">2</div><div><b>新地址先小额</b><p>先小额成功，再放大金额。</p></div></div>
+        <div class="row"><div class="num">3</div><div><b>截图留证</b><p>收款页、转出页、TXID 查询页都保存。</p></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="s4">
+      <h2>04｜确认数阈值：success 为什么还没入账？</h2>
+      <p class="lead">链上 success ≠ 平台立刻入账。平台通常有确认数阈值与内部队列。</p>
+      <div class="grid">
+        <div class="card">
+          <h3>你需要准备哪些信息</h3>
+          <ul>
+            <li>TXID + 状态 + 确认数截图</li>
+            <li>金额、时间、To 地址前6后6</li>
+            <li>平台要求的确认数阈值（必须问清）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>你要问的问题（更容易得到答复）</h3>
+          <ul>
+            <li>“入账确认数阈值是多少？”</li>
+            <li>“我现在确认数是 X，是否达标？”</li>
+            <li>“达标仍未入账，请给工单号与 ETA”</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="s5">
+      <h2>05｜工单模板（复制粘贴）</h2>
+      <div class="code">
+【问题类型】USDT 到账延迟 / 转账排查<br>
+【网络】TRC20 / ERC20 / BEP20：_____<br>
+【金额】____ USDT<br>
+【收款地址】_____（前6：_____ / 后6：_____）<br>
+【转账时间】_____<br>
+【TXID】_____（已附：状态 + 确认数截图）<br><br>
+请确认：入账所需确认数阈值是多少？若确认数已达标仍未入账，请提供：工单号、处理进度与 ETA（预计完成时间）。
+      </div>
+      <p class="fine">免责声明：本页为科普/教育用途，请遵守所在地法律与规则，自行评估风险。</p>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>FAQ</h2>
+      <details><summary>Q1：没有 TXID 怎么办？</summary><p>通常代表未广播到链上，先在转出方查是否生成 TXID 与时间戳。</p></details>
+      <details><summary>Q2：pending 很久需要重发吗？</summary><p>不建议叠加多笔。先观察确认数是否增长并留证，必要时联系转出方确认状态。</p></details>
+      <details><summary>Q3：success 但未入账怎么办？</summary><p>先确认平台确认数阈值，达标仍未入账再提交工单并索要工单号与 ETA。</p></details>
+      <details><summary>Q4：为什么要前6后6？</summary><p>防手误与剪贴板替换，成本低但能显著降低错误率。</p></details>
+    </section>
+  </main>
+
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"FAQPage",
+    "mainEntity":[
+      {"@type":"Question","name":"没有 TXID 怎么办？","acceptedAnswer":{"@type":"Answer","text":"通常代表未广播到链上，先在转出方查是否生成 TXID 与时间戳。"}},
+      {"@type":"Question","name":"pending 很久需要重发吗？","acceptedAnswer":{"@type":"Answer","text":"不建议叠加多笔。先观察确认数是否增长并留证，必要时联系转出方确认状态。"}},
+      {"@type":"Question","name":"success 但未入账怎么办？","acceptedAnswer":{"@type":"Answer","text":"先确认平台确认数阈值，达标仍未入账再提交工单并索要工单号与 ETA。"}},
+      {"@type":"Question","name":"为什么要前6后6？","acceptedAnswer":{"@type":"Answer","text":"防手误与剪贴板替换，成本低但能显著降低错误率。"}}
+    ]
+  }
+  </script>
+</body>
+</html>
